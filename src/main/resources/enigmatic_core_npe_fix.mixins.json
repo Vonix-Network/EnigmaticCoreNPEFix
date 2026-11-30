@@ -1,6 +1,8 @@
 {
   "required": true,
   "minVersion": "0.8.5",
+  "priority": 1100,
+  "plugin": "network.vonix.enigmaticcorenpefix.plugin.HumanoidArmorGuardPlugin",
   "package": "network.vonix.enigmaticcorenpefix.mixin",
   "compatibilityLevel": "JAVA_17",
   "injectors": {

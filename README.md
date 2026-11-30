@@ -6,7 +6,7 @@ player wears an **Etherium Core** curio.
 - **Minecraft:** 1.20.1
 - **Loader:** Forge 47.x
 - **Side:** Client
-- **Release:** `1.0.1`
+- **Release:** `1.0.2`
 - **Pinned host:** `enigmaticaddons-1.2.6.jar` (sha256 `38455995…038ff7`)
   and `EnigmaticLegacy-2.30.1.jar` (sha256 `6a6389e9…90f7`)
 
@@ -56,10 +56,13 @@ Six other call sites explicitly null-check `getCurioStack`, so changing it to re
   `EnigmaticAmulet`, `ClientProxy`
 - Enigmatic Addons: `BlessRing$Helper`
 
-This companion therefore redirects only the single call inside Enigmatic Addons' generated
-`handler$bbhd000$getArmorTextureMix` callback
-and normalizes a null to `ItemStack.EMPTY`. Valid stacks — including a legitimately empty one — pass
-through untouched, so behaviour is identical whenever the bug does not fire.
+This companion uses an ordered Mixin config plugin to patch only the single
+`getCurioStack` call after Enigmatic Addons' generated
+`handler$bbhd000$getArmorTextureMix` callback has been copied into
+`HumanoidArmorLayer`. It normalizes a null to `ItemStack.EMPTY`. Valid stacks — including a
+legitimately empty one — pass through untouched, so behaviour is identical whenever the bug does
+not fire. The plugin is pinned to the Enigmatic Addons 1.2.6 bytecode by the dependency range and
+the host SHA-256 checks.
 
 ## Install
 
