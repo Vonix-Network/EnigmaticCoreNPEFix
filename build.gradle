@@ -110,6 +110,8 @@ processResources {
 
 jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
     manifest {
         attributes([
             'Specification-Title'     : mod_id,

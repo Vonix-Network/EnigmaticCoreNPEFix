@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *
  * <h2>The defect</h2>
  * {@code auviotre.enigmatic.addon.mixin.MixinHumanoidArmorLayer#getArmorTextureMix} is
- * {@code @Inject(method = "getArmorResource", at = @At("RETURN"), cancellable = true, remap = false)}.
- * Its body, from the shipped 1.2.6 bytecode:
+ * injected into {@code getArmorResource}; in the transformed host class its callback is
+ * {@code handler$bbhd000$getArmorTextureMix}. Its body, from the shipped 1.2.6 bytecode:
  *
  * <pre>
  *   if (!(entity instanceof Player p))                       return;
@@ -41,26 +41,24 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * {@code ItemStack.EMPTY}. Valid stacks — including a legitimately empty one — pass through
  * untouched, preserving the original control flow exactly whenever the bug does not fire.
  *
- * <h2>Why {@code remap = false} on both the method and the target</h2>
- * {@code getArmorResource} is not a Mojang-mapped 1.20.1 method: Forge adds it to
- * {@code HumanoidArmorLayer} as a backwards-compatibility shim, so it has no SRG name to remap to
- * (verified: it is absent from {@code build/createMcpToSrg/output.tsrg}, which lists only
- * {@code getArmorLocation}/{@code m_117080_}). Enigmatic Addons' own mixin therefore declares
- * {@code remap = false} as well. The redirect target {@code SuperpositionHandler.getCurioStack} is
- * mod code and equally unmapped.
+ * <h2>Why {@code remap = false} and the generated handler target are pinned</h2>
+ * The null dereference is inside Enigmatic Addons' generated callback, not the body of
+ * {@code HumanoidArmorLayer.getArmorResource}. The 1.2.6 crash report identifies that callback as
+ * {@code handler$bbhd000$getArmorTextureMix}; the companion is intentionally pinned to that host
+ * build via its dependency range. Both the generated handler name and the redirect target
+ * {@code SuperpositionHandler.getCurioStack} are mod/runtime names and must not be remapped.
  *
  * <h2>Why the priority is high</h2>
  * Enigmatic Addons injects into {@code getArmorResource} at its {@code RETURN} opcode. The
- * {@code getCurioStack} invocation being redirected only exists inside that method body
- * <em>after</em> EA's mixin has been applied, and higher-priority mixins apply later. Priority
- * 2000 (above the default 1000) therefore both sees the injected call and leaves EA's own
- * injection order intact.
+ * {@code getCurioStack} invocation being redirected only exists inside that generated callback
+ * after EA's mixin has been applied. Priority 2000 lets this companion see that callback while
+ * leaving EA's original injection intact.
  */
 @Mixin(value = HumanoidArmorLayer.class, priority = 2000)
 public abstract class HumanoidArmorLayerGuardMixin {
 
     @Redirect(
-        method = "getArmorResource",
+        method = "handler$bbhd000$getArmorTextureMix",
         at = @At(
             value = "INVOKE",
             target = "Lcom/aizistral/enigmaticlegacy/handlers/SuperpositionHandler;"
@@ -68,7 +66,7 @@ public abstract class HumanoidArmorLayerGuardMixin {
                    + "Lnet/minecraft/world/item/Item;)Lnet/minecraft/world/item/ItemStack;"
         ),
         remap = false,
-        require = 0
+        require = 1
     )
     private ItemStack enigmatic_core_npe_fix$normalizeCurioLookup(LivingEntity entity, Item item) {
         ItemStack stack = SuperpositionHandler.getCurioStack(entity, item);

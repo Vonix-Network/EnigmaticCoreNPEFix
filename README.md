@@ -1,11 +1,12 @@
 # Enigmatic Core NPE Fix
 
-Companion mod that fixes a fatal client crash in **Enigmatic Addons 1.2.6 / 1.2.7** when the
+Companion mod that fixes a fatal client crash in **Enigmatic Addons 1.2.6** when the
 player wears an **Etherium Core** curio.
 
 - **Minecraft:** 1.20.1
 - **Loader:** Forge 47.x
 - **Side:** Client
+- **Release:** `1.0.1`
 - **Pinned host:** `enigmaticaddons-1.2.6.jar` (sha256 `38455995…038ff7`)
   and `EnigmaticLegacy-2.30.1.jar` (sha256 `6a6389e9…90f7`)
 
@@ -55,7 +56,8 @@ Six other call sites explicitly null-check `getCurioStack`, so changing it to re
   `EnigmaticAmulet`, `ClientProxy`
 - Enigmatic Addons: `BlessRing$Helper`
 
-This companion therefore redirects only the single call inside `HumanoidArmorLayer.getArmorResource`
+This companion therefore redirects only the single call inside Enigmatic Addons' generated
+`handler$bbhd000$getArmorTextureMix` callback
 and normalizes a null to `ItemStack.EMPTY`. Valid stacks — including a legitimately empty one — pass
 through untouched, so behaviour is identical whenever the bug does not fire.
 
