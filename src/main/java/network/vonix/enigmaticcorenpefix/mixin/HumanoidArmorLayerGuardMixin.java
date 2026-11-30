@@ -48,13 +48,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * build via its dependency range. Both the generated handler name and the redirect target
  * {@code SuperpositionHandler.getCurioStack} are mod/runtime names and must not be remapped.
  *
- * <h2>Why the priority is high</h2>
+ * <h2>Why the priority is lower than the host</h2>
  * Enigmatic Addons injects into {@code getArmorResource} at its {@code RETURN} opcode. The
  * {@code getCurioStack} invocation being redirected only exists inside that generated callback
- * after EA's mixin has been applied. Priority 2000 lets this companion see that callback while
+ * after EA's mixin has been applied. Mixin applies higher-priority mixins first, so priority 900
+ * deliberately runs after the host's default-priority mixin and sees the generated callback while
  * leaving EA's original injection intact.
  */
-@Mixin(value = HumanoidArmorLayer.class, priority = 2000)
+@Mixin(value = HumanoidArmorLayer.class, priority = 900)
 public abstract class HumanoidArmorLayerGuardMixin {
 
     @Redirect(
